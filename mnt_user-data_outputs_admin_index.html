@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অ্যাডমিন প্যানেল | পার সগুনা সোনামুখী তারুণ্যের আলো</title>
+    <meta name="robots" content="noindex, nofollow">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .payment-tab.active {
+            border-color: #059669;
+            background-color: #ecfdf5;
+            color: #065f46;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+        }
+        .amount-btn.active {
+            background-color: #059669;
+            color: #ffffff;
+            border-color: #059669;
+        }
+        /* Smooth fade animation */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased bg-slate-50">
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-shield-halved text-emerald-400 text-lg"></i>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight">অ্যাডমিন প্যানেল</h1>
+                    <p class="text-[11px] text-slate-300">অনুদান ভেরিফিকেশন ও পূর্ণাঙ্গ তালিকা</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="../" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors"><i class="fa-solid fa-arrow-left mr-1"></i> মূল পেজ</a>
+                <button id="logoutBtn" type="button" onclick="logoutAdmin()" class="hidden px-3 py-1.5 rounded-xl bg-red-500/90 hover:bg-red-600 text-xs font-semibold transition-colors"><i class="fa-solid fa-right-from-bracket mr-1"></i> লগআউট</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+            <div id="adminLoginView" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center fade-in">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 text-lg mb-1">অ্যাডমিন পিন দিন</h4>
+                <p class="text-xs text-slate-500 mb-5">অ্যাডমিন প্যানেলে প্রবেশের জন্য পিন লিখুন</p>
+                <div class="max-w-xs mx-auto space-y-3">
+                    <input type="password" id="adminPinInput" onkeydown="if(event.key==='Enter')verifyAdminPin()" inputmode="numeric" placeholder="PIN লিখুন"
+                        class="w-full px-4 py-3 text-center text-lg font-mono tracking-widest rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none">
+                    <button type="button" onclick="verifyAdminPin()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition-colors">
+                        প্রবেশ করুন
+                    </button>
+                </div>
+            </div>
+
+            <div id="adminDashboardView" class="hidden space-y-6 fade-in">
+                
+                <!-- Financial Summary Cards (Income, Expense, Net Balance) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <div class="text-xs font-semibold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-trend-up"></i> মোট আয় (ভেরিফাইড)
+                        </div>
+                        <div id="adminTotalIncome" class="text-xl sm:text-2xl font-bold text-emerald-900 mt-1">৳ ০</div>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-2xl p-4">
+                        <div class="text-xs font-semibold text-red-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-trend-down"></i> মোট ব্যয় (খরচ)
+                        </div>
+                        <div id="adminTotalExpense" class="text-xl sm:text-2xl font-bold text-red-900 mt-1">৳ ০</div>
+                    </div>
+                    <div class="bg-slate-900 text-white rounded-2xl p-4">
+                        <div class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-wallet text-emerald-400"></i> বর্তমান নিট তহবিল
+                        </div>
+                        <div id="adminNetBalance" class="text-xl sm:text-2xl font-bold text-white mt-1">৳ ০</div>
+                    </div>
+                </div>
+
+                <!-- Add Expense Form for Admin -->
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <div class="px-4 py-3 bg-red-50/70 border-b border-red-100 flex items-center gap-2">
+                        <i class="fa-solid fa-minus-circle text-red-600"></i>
+                        <h4 class="font-bold text-slate-800 text-sm">নতুন ব্যয় (খরচ) এন্ট্রি করুন</h4>
+                    </div>
+                    <form onsubmit="handleExpenseSubmit(event)" class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">ব্যয়ের বিবরণ / খাত *</label>
+                            <input type="text" id="expTitle" required placeholder="যেমন: ২৫টি কম্বল ক্রয়"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-red-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">ক্যাটাগরি</label>
+                            <select id="expCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white outline-none focus:border-red-500">
+                                <option value="সমাজসেবা">সমাজসেবা</option>
+                                <option value="ইভেন্ট খরচ">ইভেন্ট খরচ</option>
+                                <option value="শিক্ষা সহায়তা">শিক্ষা সহায়তা</option>
+                                <option value="অন্যান্য">অন্যান্য</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">পরিমাণ (টাকা) *</label>
+                            <input type="number" id="expAmount" min="1" required placeholder="যেমন: 1500"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-red-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold transition-colors">
+                                <i class="fa-solid fa-plus mr-1"></i> খরচ যোগ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Pending Donations Section -->
+                <div class="bg-white rounded-2xl border border-amber-200 overflow-hidden shadow-sm">
+                    <div class="px-4 py-3 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+                        <h4 class="font-bold text-amber-900 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-hourglass-half"></i> ভেরিফিকেশনের জন্য অপেক্ষমাণ (Pending)
+                        </h4>
+                        <span id="adminPendingCount" class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-xs font-bold">0</span>
+                    </div>
+                    <div id="adminPendingList" class="divide-y divide-slate-100">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <!-- Full Statement (Income & Expense Ledger) -->
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-file-invoice-dollar text-brand-600"></i> আয়-ব্যয়ের পূর্ণাঙ্গ স্টেটমেন্ট (Statement)
+                        </h4>
+                        <span id="adminAllCount" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-xs font-bold">0</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <th class="py-2.5 px-3">তারিখ ও বিবরণ</th>
+                                    <th class="py-2.5 px-3">খাত / মাধ্যম</th>
+                                    <th class="py-2.5 px-3">অবস্থা</th>
+                                    <th class="py-2.5 px-3 text-right">পরিমাণ</th>
+                                    <th class="py-2.5 px-2 text-center">মুছুন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminAllListBody" class="divide-y divide-slate-100">
+                                <!-- Dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+    </main>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
+        <i class="fa-solid fa-check text-emerald-400"></i>
+        <span id="toastMsg">কপি করা হয়েছে!</span>
+    </div>
+
+    <script>
+        // All Donations (Verified ones appear on public Latest 5 list)
+        let allDonations = [
+            { id: 1, status: 'verified', date: '১৭ ডিসেম্বর, ২০২৬', name: 'একজন শুভাকাঙ্ক্ষী (গোপন)', phone: '01700000000', purpose: 'এককালীন দান', method: 'বিকাশ', receipt: 'PSSTA-1729', trxId: '65422158', amount: 5000 },
+            { id: 2, status: 'verified', date: '১০ ডিসেম্বর, ২০২৬', name: 'ডাঃ তানভীর আহমেদ', phone: '01711111111', purpose: 'শীতবস্ত্র তহবিল', method: 'ব্যাংক', receipt: 'PSSTA-1005', trxId: 'BANK-IBBL', amount: 10000 },
+            { id: 3, status: 'verified', date: '৫ ডিসেম্বর, ২০২৬', name: 'সদস্যদের মাসিক চাঁদা (ডিসেম্বর)', phone: '01722222222', purpose: 'মাসিক চাঁদা', method: 'নগদ', receipt: 'PSSTA-1003', trxId: 'CASH-15', amount: 4500 },
+            { id: 4, status: 'verified', date: '১ ডিসেম্বর, ২০২৬', name: 'মোঃ মাহবুবুর রহমান', phone: '01733333333', purpose: 'এককালীন দান', method: 'বিকাশ', receipt: 'PSSTA-1001', trxId: 'BK-9981', amount: 5000 },
+            { id: 5, status: 'verified', date: '২৮ নভেম্বর, ২০২৬', name: 'একজন শুভাকাঙ্ক্ষী (গোপন)', phone: '01744444444', purpose: 'শিক্ষা সহায়তা', method: 'নগদ', receipt: 'PSSTA-0998', trxId: 'NG-4421', amount: 2000 }
+        ];
+
+        // Expenses list managed by Admin
+        let allExpenses = [
+            { id: 101, date: '১২ ডিসেম্বর, ২০২৬', title: 'শীতবস্ত্র (কম্বল) ক্রয় ও বিতরণ', category: 'সমাজসেবা', amount: 6500 },
+            { id: 102, date: '৮ ডিসেম্বর, ২০২৬', title: 'দরিদ্র শিক্ষার্থীদের বই ও খাতা বিতরণ', category: 'শিক্ষা সহায়তা', amount: 3200 }
+        ];
+
+        // ---- Shared storage (public page + /admin read the same data) ----
+        const STORE_KEY = 'pssta_data_v1';
+        function loadStore() {
+            try {
+                const raw = localStorage.getItem(STORE_KEY);
+                if (raw) {
+                    const d = JSON.parse(raw);
+                    if (d && Array.isArray(d.donations) && Array.isArray(d.expenses)) return d;
+                }
+            } catch (e) {}
+            return null;
+        }
+        function saveStore() {
+            try {
+                localStorage.setItem(STORE_KEY, JSON.stringify({ donations: allDonations, expenses: allExpenses }));
+            } catch (e) {}
+        }
+        const _saved = loadStore();
+        if (_saved) { allDonations = _saved.donations; allExpenses = _saved.expenses; }
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        // ---- Admin ----
+        function showDashboard() {
+            document.getElementById('adminLoginView').classList.add('hidden');
+            document.getElementById('adminDashboardView').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            renderAdminPanel();
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (pin === '1234') {
+                try { sessionStorage.setItem('pssta_admin', '1'); } catch (e) {}
+                showDashboard();
+                showToast('অ্যাডমিন প্যানেলে স্বাগতম!');
+            } else {
+                showToast('ভুল পিন! আবার চেষ্টা করুন।');
+            }
+        }
+
+        function logoutAdmin() {
+            try { sessionStorage.removeItem('pssta_admin'); } catch (e) {}
+            location.reload();
+        }
+
+        // Pick up changes made on the public page (new pending donations)
+        window.addEventListener('storage', e => {
+            if (e.key === STORE_KEY) {
+                const s = loadStore();
+                if (s) { allDonations = s.donations; allExpenses = s.expenses; renderAdminPanel(); }
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let ok = false;
+            try { ok = sessionStorage.getItem('pssta_admin') === '1'; } catch (e) {}
+            if (ok) showDashboard();
+        });
+
+        function approveDonation(id) {
+            const item = allDonations.find(d => d.id === id);
+            if (item) {
+                item.status = 'verified';
+                saveStore();
+                renderAdminPanel();
+                showToast('অনুদান ভেরিফাই হয়েছে! মূল তালিকায় যুক্ত করা হয়েছে।');
+            }
+        }
+
+        function deleteDonation(id) {
+            allDonations = allDonations.filter(d => d.id !== id);
+            saveStore();
+            renderAdminPanel();
+            showToast('এন্ট্রিটি বাতিল/মুছে ফেলা হয়েছে।');
+        }
+
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('expTitle').value.trim();
+            const category = document.getElementById('expCategory').value;
+            const amount = parseInt(document.getElementById('expAmount').value, 10) || 0;
+            if (!title || amount < 1) return;
+
+            const todayStr = new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' });
+            allExpenses.unshift({
+                id: Date.now(),
+                date: todayStr,
+                title: title,
+                category: category,
+                amount: amount
+            });
+            saveStore();
+            e.target.reset();
+            renderAdminPanel();
+            showToast('খরচের এন্ট্রি সফলভাবে স্টেটমেন্টে যোগ হয়েছে!');
+        }
+
+        function deleteExpense(id) {
+            allExpenses = allExpenses.filter(exp => exp.id !== id);
+            saveStore();
+            renderAdminPanel();
+            showToast('খরচের এন্ট্রিটি মুছে ফেলা হয়েছে।');
+        }
+
+        function renderAdminPanel() {
+            const verifiedDonations = allDonations.filter(d => d.status === 'verified');
+            const pending = allDonations.filter(d => d.status === 'pending');
+
+            // Calculate Total Income (All Verified), Total Expense, and Net Balance
+            const totalIncome = verifiedDonations.reduce((sum, d) => sum + d.amount, 0);
+            const totalExpense = allExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const netBalance = totalIncome - totalExpense;
+
+            document.getElementById('adminTotalIncome').textContent = `৳ ${totalIncome.toLocaleString('bn-BD')}`;
+            document.getElementById('adminTotalExpense').textContent = `৳ ${totalExpense.toLocaleString('bn-BD')}`;
+            document.getElementById('adminNetBalance').textContent = `৳ ${netBalance.toLocaleString('bn-BD')}`;
+
+            document.getElementById('adminPendingCount').textContent = pending.length;
+            document.getElementById('adminAllCount').textContent = allDonations.length + allExpenses.length;
+
+            const pendingContainer = document.getElementById('adminPendingList');
+            if (pending.length === 0) {
+                pendingContainer.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-500">বর্তমানে কোনো পেন্ডিং অনুদান নেই।</div>`;
+            } else {
+                pendingContainer.innerHTML = pending.map(d => `
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">${esc(d.name)} <span class="text-brand-700 font-mono">৳${d.amount.toLocaleString('bn-BD')}</span></div>
+                            <div class="text-xs text-slate-500 mt-0.5">${esc(d.method)} | TrxID: <strong class="font-mono text-slate-700">${esc(d.trxId)}</strong> | মোবাইল: ${esc(d.phone)}</div>
+                            <div class="text-[11px] text-slate-400">${d.date} • ${esc(d.purpose)} • #${esc(d.receipt)}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="approveDonation(${d.id})" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                                <i class="fa-solid fa-check mr-1"></i> ভেরিফাই করুন
+                            </button>
+                            <button type="button" onclick="deleteDonation(${d.id})" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition-colors">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Combine Verified/Pending Income and Expenses into one Statement table
+            const allBody = document.getElementById('adminAllListBody');
+            const incomeRows = allDonations.map(d => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3">
+                        <div class="font-semibold text-slate-800">${esc(d.name)}</div>
+                        <div class="text-[11px] text-slate-400">${d.date}</div>
+                    </td>
+                    <td class="py-2.5 px-3 text-[11px] text-slate-600">
+                        <div class="font-medium">${esc(d.purpose)}</div>
+                        <div class="font-mono">${esc(d.method)}: ${esc(d.trxId)}</div>
+                    </td>
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                        ${d.status === 'verified'
+                            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">ভেরিফাইড আয়</span>`
+                            : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">পেন্ডিং</span>`
+                        }
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">+ ৳ ${d.amount.toLocaleString('bn-BD')}</td>
+                    <td class="py-2.5 px-2 text-center">
+                        <button type="button" onclick="deleteDonation(${d.id})" class="text-slate-400 hover:text-red-600 p-1" title="মুছে ফেলুন">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const expenseRows = allExpenses.map(exp => `
+                <tr class="bg-red-50/30 hover:bg-red-50/60">
+                    <td class="py-2.5 px-3">
+                        <div class="font-semibold text-slate-800">${esc(exp.title)}</div>
+                        <div class="text-[11px] text-slate-400">${exp.date}</div>
+                    </td>
+                    <td class="py-2.5 px-3 text-[11px] text-slate-600">
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 font-medium">${esc(exp.category)}</span>
+                    </td>
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-bold">ব্যয় / খরচ</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-bold text-red-600 whitespace-nowrap">- ৳ ${exp.amount.toLocaleString('bn-BD')}</td>
+                    <td class="py-2.5 px-2 text-center">
+                        <button type="button" onclick="deleteExpense(${exp.id})" class="text-slate-400 hover:text-red-600 p-1" title="মুছে ফেলুন">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            allBody.innerHTML = incomeRows + expenseRows;
+        }
+
+        // Toast Notification Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
